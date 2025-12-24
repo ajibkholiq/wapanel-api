@@ -1,0 +1,4 @@
+{
+  "watch": ["*.js", "controllers", "middleware", "routes", "utils", "models", "database", "config"],
+  "ignore": ["sessions/*", "*.db", "node_modules"]
+}
