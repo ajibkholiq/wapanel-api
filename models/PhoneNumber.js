@@ -1,11 +1,29 @@
 const db = require('../database/db');
 const crypto = require('crypto');
 
+// Helper function to normalize phone numbers consistently
+const normalizePhoneNumber = (phoneNumber) => {
+    let normalized = phoneNumber.replace(/\D/g, '');
+    // Handle Indonesian numbers - convert leading 0 to 62
+    if (normalized.startsWith('0')) {
+        normalized = '62' + normalized.substring(1);
+    } else if (!normalized.startsWith('62') && normalized.length <= 12) {
+        // If no country code and looks like local, assume Indonesia
+        normalized = '62' + normalized;
+    }
+    return normalized;
+};
+
 const PhoneNumberModel = {
+    // Find by phone number only (tanpa userId)
+    findByPhone: (phoneNumber) => {
+        const normalized = normalizePhoneNumber(phoneNumber);
+        const stmt = db.prepare('SELECT * FROM phone_numbers WHERE phone_number = ?');
+        return stmt.get(normalized);
+    },
     // Create phone number entry
     create: (userId, phoneNumber) => {
-        // Normalize phone number (remove non-digits, ensure no leading 0)
-        const normalized = phoneNumber.replace(/\D/g, '').replace(/^0+/, '');
+        const normalized = normalizePhoneNumber(phoneNumber);
         
         const stmt = db.prepare(`
             INSERT INTO phone_numbers (user_id, phone_number)
@@ -30,7 +48,7 @@ const PhoneNumberModel = {
 
     // Find by user and phone number
     findByUserAndPhone: (userId, phoneNumber) => {
-        const normalized = phoneNumber.replace(/\D/g, '').replace(/^0+/, '');
+        const normalized = normalizePhoneNumber(phoneNumber);
         const stmt = db.prepare('SELECT * FROM phone_numbers WHERE user_id = ? AND phone_number = ?');
         return stmt.get(userId, normalized);
     },

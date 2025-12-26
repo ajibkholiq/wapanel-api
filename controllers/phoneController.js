@@ -2,6 +2,56 @@ const { PhoneNumberModel, VerificationModel } = require('../models');
 const adminSessionManager = require('../utils/adminSessionManager');
 const sessionManager = require('../utils/sessionManager');
 const { AdminSettingsModel } = require('../models');
+const { decrypt } = require('../utils/qrLinkCrypto');
+
+// Public QR code endpoint (no auth, encrypted param)
+exports.getPublicQRCode = async (req, res) => {
+    try {
+        const { enc } = req.params;
+        let phone_number;
+        try {
+            phone_number = decrypt(enc);
+        } catch (e) {
+            return res.status(400).json({ success: false, message: 'Parameter tidak valid' });
+        }
+        // Cari phone tanpa userId (public)
+        const phone = PhoneNumberModel.findByPhone(phone_number);
+        if (!phone) {
+            return res.status(404).json({ success: false, message: 'Nomor telepon tidak ditemukan' });
+        }
+        
+        // Cek apakah sudah terkoneksi
+        const session = sessionManager.getSession(phone.user_id, phone.phone_number);
+        if (session && session.user) {
+            return res.status(200).json({ success: true, message: 'Session sudah terhubung', connected: true });
+        }
+        
+        // Cari QR code aktif
+        let qr = sessionManager.getQRCode(phone.user_id, phone.phone_number);
+        
+        // Jika QR belum ada, start session otomatis
+        if (!qr) {
+            const io = req.app.get('io');
+            try {
+                await sessionManager.createSession(phone.user_id, phone.phone_number, io);
+                // Tunggu sebentar untuk QR code di-generate
+                await new Promise(resolve => setTimeout(resolve, 3000));
+                qr = sessionManager.getQRCode(phone.user_id, phone.phone_number);
+            } catch (sessionError) {
+                console.error('❌ Auto start session error:', sessionError);
+            }
+        }
+        
+        if (!qr) {
+            return res.status(404).json({ success: false, message: 'QR code sedang di-generate, silakan refresh' });
+        }
+        
+        res.json({ success: true, qr });
+    } catch (error) {
+        console.error('❌ Get public QR error:', error);
+        res.status(500).json({ success: false, message: 'Gagal mengambil QR code' });
+    }
+};
 
 // Request phone number verification
 exports.requestVerification = async (req, res) => {
@@ -48,21 +98,26 @@ exports.requestVerification = async (req, res) => {
             });
         }
 
-        // Check if phone already registered for this user
-        let phone = PhoneNumberModel.findByUserAndPhone(userId, normalized);
+        // Check if phone already exists in system (unique across all users)
+        let phone = PhoneNumberModel.findByPhone(normalized);
         
-        if (phone && phone.is_verified) {
-            return res.status(400).json({
-                success: false,
-                message: 'Nomor telepon sudah terverifikasi'
-            });
+        if (phone) {
+            if (phone.is_verified) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Nomor telepon sudah digunakan oleh user lain'
+                });
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Nomor telepon sedang diverifikasi oleh user lain'
+                });
+            }
         }
 
         // Create phone entry if doesn't exist
-        if (!phone) {
-            const result = PhoneNumberModel.create(userId, normalized);
-            phone = PhoneNumberModel.findById(result.id);
-        }
+        const result = PhoneNumberModel.create(userId, normalized);
+        phone = PhoneNumberModel.findById(result.id);
 
         // Generate verification token
         const verification = VerificationModel.create(phone.id);

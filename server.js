@@ -47,6 +47,10 @@ app.use(cookieParser());
 // Share io instance
 app.set('io', io);
 
+// Interceptor untuk public QR endpoint (sebelum semua router)
+const { getPublicQRCode } = require('./controllers/phoneController');
+app.get('/api/phones/public-qr/:enc', getPublicQRCode);
+
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/phones', phoneRoutes);
