@@ -90,6 +90,58 @@ exports.toggleUserStatus = async (req, res) => {
     }
 };
 
+// Change user role (admin only)
+exports.changeUserRole = async (req, res) => {
+    try {
+        const { userId } = req.params;
+        const { role } = req.body;
+        
+        // Validate role
+        if (!role || !['user', 'admin'].includes(role)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Role harus "user" atau "admin"'
+            });
+        }
+
+        const user = UserModel.findById(parseInt(userId));
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User tidak ditemukan'
+            });
+        }
+
+        // Prevent admin from changing their own role
+        if (user.id === req.user.id) {
+            return res.status(400).json({
+                success: false,
+                message: 'Tidak dapat mengubah role akun sendiri'
+            });
+        }
+
+        // Update role
+        UserModel.update(parseInt(userId), { role });
+
+        res.json({
+            success: true,
+            message: `Role user berhasil diubah menjadi ${role}`,
+            user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                role: role
+            }
+        });
+    } catch (error) {
+        console.error('❌ Change user role error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal mengubah role user'
+        });
+    }
+};
+
 // Update user
 exports.updateUser = async (req, res) => {
     try {

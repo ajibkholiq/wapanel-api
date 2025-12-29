@@ -53,6 +53,14 @@ const UserModel = {
             fields.push('is_active = ?');
             values.push(data.is_active ? 1 : 0);
         }
+        if (data.role && ['user', 'admin'].includes(data.role)) {
+            fields.push('role = ?');
+            values.push(data.role);
+        }
+        
+        if (fields.length === 0) {
+            return { changes: 0 };
+        }
         
         fields.push('updated_at = CURRENT_TIMESTAMP');
         values.push(id);

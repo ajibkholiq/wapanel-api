@@ -1,0 +1,122 @@
+{
+  "2_6285179898022": {
+    "6285183229488": {
+      "contact": "6285183229488",
+      "messages": [
+        {
+          "id": "1735200000000_abc123",
+          "text": "Halo, apa kabar?",
+          "direction": "sent",
+          "timestamp": "2025-12-26T08:00:00.000Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735200300000_def456",
+          "text": "Alhamdulillah baik, kamu gimana?",
+          "direction": "received",
+          "timestamp": "2025-12-26T08:05:00.000Z",
+          "status": "read",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735200600000_ghi789",
+          "text": "Baik juga. Mau ketemu hari ini?",
+          "direction": "sent",
+          "timestamp": "2025-12-26T08:10:00.000Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735200900000_jkl012",
+          "text": "Boleh, jam berapa?",
+          "direction": "received",
+          "timestamp": "2025-12-26T08:15:00.000Z",
+          "status": "read",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735201200000_mno345",
+          "text": "Jam 2 siang di cafe biasa ya",
+          "direction": "sent",
+          "timestamp": "2025-12-26T08:20:00.000Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735201500000_pqr678",
+          "text": "Oke siap, sampai ketemu!",
+          "direction": "received",
+          "timestamp": "2025-12-26T08:25:00.000Z",
+          "status": "read",
+          "type": "text",
+          "mediaUrl": null
+        }
+      ],
+      "createdAt": "2025-12-26T08:00:00.000Z",
+      "updatedAt": "2025-12-26T08:25:00.000Z"
+    },
+    "6281234567890": {
+      "contact": "6281234567890",
+      "messages": [
+        {
+          "id": "1735186800000_stu901",
+          "text": "Selamat pagi, pesanan sudah dikirim ya",
+          "direction": "sent",
+          "timestamp": "2025-12-26T04:20:00.000Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        },
+        {
+          "id": "1735187100000_vwx234",
+          "text": "Terima kasih, sudah sampai dengan selamat!",
+          "direction": "received",
+          "timestamp": "2025-12-26T04:25:00.000Z",
+          "status": "read",
+          "type": "text",
+          "mediaUrl": null
+        }
+      ],
+      "createdAt": "2025-12-26T04:20:00.000Z",
+      "updatedAt": "2025-12-26T04:25:00.000Z"
+    },
+    "6289876543210": {
+      "contact": "6289876543210",
+      "messages": [
+        {
+          "id": "1735150800000_yza567",
+          "text": "Info promo hari ini: Diskon 20% untuk semua produk!",
+          "direction": "sent",
+          "timestamp": "2025-12-25T18:20:00.000Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        }
+      ],
+      "createdAt": "2025-12-25T18:20:00.000Z",
+      "updatedAt": "2025-12-25T18:20:00.000Z"
+    },
+    "161190223290612@lid": {
+      "contact": "161190223290612@lid",
+      "messages": [
+        {
+          "id": "1766758858690_5jl080yg1",
+          "text": "Tes",
+          "direction": "received",
+          "timestamp": "2025-12-26T14:20:58.690Z",
+          "status": "delivered",
+          "type": "text",
+          "mediaUrl": null
+        }
+      ],
+      "createdAt": "2025-12-26T14:20:58.690Z",
+      "updatedAt": "2025-12-26T14:20:58.690Z"
+    }
+  }
+}

@@ -14,6 +14,7 @@ router.get('/dashboard/stats', adminController.getDashboardStats);
 router.get('/users', adminController.getUsers);
 router.get('/users/:userId', adminController.getUserDetails);
 router.put('/users/:userId', adminController.updateUser);
+router.put('/users/:userId/role', adminController.changeUserRole);
 router.post('/users/:userId/toggle-status', adminController.toggleUserStatus);
 router.put('/users/:userId/rate-limit', adminController.setUserRateLimit);
 router.delete('/users/:userId', adminController.deleteUser);

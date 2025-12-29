@@ -354,3 +354,120 @@ exports.revokeSession = async (req, res) => {
         });
     }
 };
+
+// Update profile (name, email)
+exports.updateProfile = async (req, res) => {
+    try {
+        const { name, email } = req.body;
+        const userId = req.user.id;
+
+        // Validation
+        if (!name && !email) {
+            return res.status(400).json({
+                success: false,
+                message: 'Tidak ada data yang diupdate'
+            });
+        }
+
+        // Check if email already used by another user
+        if (email) {
+            const existingUser = UserModel.findByEmail(email);
+            if (existingUser && existingUser.id !== userId) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Email sudah digunakan oleh user lain'
+                });
+            }
+        }
+
+        // Update user
+        const updates = {};
+        if (name) updates.name = name;
+        if (email) updates.email = email;
+
+        UserModel.update(userId, updates);
+
+        // Get updated user
+        const updatedUser = UserModel.findById(userId);
+
+        res.json({
+            success: true,
+            message: 'Profil berhasil diupdate',
+            user: {
+                id: updatedUser.id,
+                email: updatedUser.email,
+                name: updatedUser.name,
+                role: updatedUser.role
+            }
+        });
+    } catch (error) {
+        console.error('❌ Update profile error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal update profil',
+            error: error.message
+        });
+    }
+};
+
+// Change password
+exports.changePassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+        const userId = req.user.id;
+
+        // Validation
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password lama, password baru, dan konfirmasi password wajib diisi'
+            });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password baru minimal 6 karakter'
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password baru dan konfirmasi password tidak sama'
+            });
+        }
+
+        // Get user with password hash
+        const user = UserModel.findByEmail(req.user.email);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User tidak ditemukan'
+            });
+        }
+
+        // Verify current password
+        if (!UserModel.verifyPassword(currentPassword, user.password_hash)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password lama salah'
+            });
+        }
+
+        // Update password
+        UserModel.update(userId, { password: newPassword });
+
+        res.json({
+            success: true,
+            message: 'Password berhasil diubah'
+        });
+    } catch (error) {
+        console.error('❌ Change password error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Gagal mengubah password',
+            error: error.message
+        });
+    }
+};
